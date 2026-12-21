@@ -1,3 +1,5 @@
 # Labelled screenshot sheets: the same shots as assets/shots, kept local only
 screenshots/
 .claude/launch.json
+# Sources and builds of the audited games: local only
+builds/

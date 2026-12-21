@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>The top 3, built and run</title>
+<meta name="description" content="Widelands, Unciv and FreeOrion built from source, run and code reviewed: state of each, and what to fix and add.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317181c'/%3E%3Cpath d='M9 22V10h6.5a4 4 0 0 1 0 8H12v4z' fill='%23fff'/%3E%3Ccircle cx='22' cy='20' r='3' fill='%2317794a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<header class="top wrap">
+  <p class="eyebrow">Game project scouting &middot; <span id="status"></span></p>
+  <h1>The top 3, built and run</h1>
+  <p class="lead" id="lead"></p>
+  <div class="facts" id="facts"></div>
+</header>
+
+<nav class="jump" aria-label="Games"><div class="wrap" id="jump"></div></nav>
+
+<main class="wrap">
+  <h2>After the audit</h2>
+  <div class="rank" id="rank"></div>
+
+  <h2>Game by game</h2>
+  <div id="games"><noscript>This page needs JavaScript to draw the list.</noscript></div>
+</main>
+
+<footer class="wrap">
+  <div class="links" id="foot"></div>
+  <p id="footnote"></p>
+</footer>
+
+<div id="gal" role="dialog" aria-modal="true" aria-label="Screenshots">
+  <div class="bar t"><span class="cnt"></span><button class="x" aria-label="Close">&#x2715;</button></div>
+  <button class="nav prev" aria-label="Previous">&#x2039;</button>
+  <img alt="">
+  <button class="nav next" aria-label="Next">&#x203A;</button>
+  <div class="bar b"><span class="cap"></span></div>
+</div>
+
+<script src="data/audit.js"></script>
+<script src="assets/gallery.js"></script>
+<script>
+(function () {
+  var esc = function (s) {
+    return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+  };
+  var A = AUDIT;
+  var anchor = function (g) { return "a" + g.num.replace(/[^0-9]+/g, ""); };
+  var ext = function (label, href) { return '<a class="btn" href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(label) + "</a>"; };
+  var shot = function (g, s) {
+    var alt = g.name + (s[1] ? " \u00b7 " + s[1] : "");
+    return '<a class="shot" href="assets/shots/' + s[0] + '"><img loading="lazy" src="assets/thumbs/' + s[0] + '" alt="' + esc(alt) + '"></a>';
+  };
+  var list = function (items) { return "<ul>" + items.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + "</ul>"; };
+
+  document.getElementById("status").textContent = A.status;
+  document.getElementById("lead").textContent = A.lead;
+  document.getElementById("facts").innerHTML = A.facts.map(function (f) {
+    return '<div class="fact"><b>' + esc(f[0]) + "</b><p>" + esc(f[1]) + "</p></div>";
+  }).join("");
+
+  document.getElementById("jump").innerHTML = '<a href="index.html">All 12 games</a>' + A.games.map(function (g) {
+    return '<a href="#' + anchor(g) + '"><small>' + esc(g.num) + "</small>" + esc(g.name) + "</a>";
+  }).join("");
+
+  document.getElementById("rank").innerHTML = "<ol>" + A.rank.order.map(function (r) {
+    return "<li><b>" + esc(r[0]) + "</b> " + esc(r[1]) + "</li>";
+  }).join("") + "</ol><p>" + esc(A.rank.note) + '</p><div class="links">' + ext(A.rank.link[0], A.repo + "/blob/main/" + A.rank.link[1]) + "</div>";
+
+  document.getElementById("games").innerHTML = A.games.map(function (g) {
+    var rest = g.shots.slice(1);
+    var word = { good: "Good", warn: "Mixed", bad: "Bad" };
+    var scores = g.scores.map(function (s) {
+      return '<div class="s-' + s[2] + '"><dt><i></i>' + esc(s[0]) + '<span class="vh"> (' + word[s[2]] + ")</span></dt><dd>" + esc(s[1]) + "</dd></div>";
+    }).join("");
+    var ideas = g.ideas.map(function (i) {
+      return "<li><span class=\"num\">" + esc(i.num) + "</span><div><b>" + esc(i.title) + "</b>" + (i.pick ? '<span class="pk">Pick</span>' : "") + (i.then ? '<span class="pk nx">Then</span>' : "") +
+        "<p>" + esc(i.gain) + '</p><p class="c">Costs: ' + esc(i.cost) + " Time: " + esc(i.time) + ".</p></div></li>";
+    }).join("");
+    var more = Object.keys(g.more).map(function (k) { return "<div><dt>" + esc(k) + "</dt><dd>" + list(g.more[k]) + "</dd></div>"; }).join("");
+    return '<article class="game" id="' + anchor(g) + '">' +
+      (g.shots.length ? '<div class="media">' + shot(g, g.shots[0]) + (rest.length ? '<div class="strip">' + rest.map(function (s) { return shot(g, s); }).join("") + "</div>" : "") + "</div>" : "") +
+      '<div class="body">' +
+        '<div class="head"><span class="num">' + esc(g.num) + "</span><h3>" + esc(g.name) + '</h3><span class="tag t-' + g.tone + '">' + esc(g.tag) + "</span></div>" +
+        '<p class="genre">' + esc(g.version) + "</p>" +
+        '<p class="verdict">' + esc(g.verdict) + "</p>" +
+        '<dl class="scores">' + scores + "</dl>" +
+        '<p class="sub">What to fix and add</p><ul class="ideas">' + ideas + "</ul>" +
+        '<div class="links">' + ext("Full report", A.repo + "/blob/main/" + g.report) + ext("Review notes", A.repo + "/blob/main/" + g.notes) + "</div>" +
+        '<details class="more"><summary>More</summary><dl>' + more + "</dl></details>" +
+      "</div></article>";
+  }).join("");
+
+  document.getElementById("foot").innerHTML = '<a class="btn" href="index.html">All 12 games</a>' + ext("Repository", A.repo);
+  document.getElementById("footnote").textContent = A.footnote;
+
+  initGallery();
+})();
+</script>
+</body>
+</html>
