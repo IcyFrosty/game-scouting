@@ -1,0 +1,3 @@
+# Labelled screenshot sheets: the same shots as assets/shots, kept local only
+screenshots/
+.claude/launch.json

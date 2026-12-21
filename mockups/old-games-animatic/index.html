@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Old games animatic</title>
+<meta name="claude:search" content="Animated mock-ups of three public domain strategy board games: War-Chess (1866), Rithmomachia and Camelot. Each game has four numbered modes, the original rules plus three hook variants such as daily puzzles, a run-based campaign and a wave defence. A phone-width board plays each mode step by step with captions, a scrubber and slow speeds, and a card lists gain, cost, Steam comparables and build time.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: one phone-width column: tabs, mode chips, flow strip, stage, caption, controls, option card */
+  --bg:#eceff3; --panel:#ffffff; --ink:#1b2430; --muted:#5a6676; --line:#cdd4de;
+  --accent:#0d6d67; --a:#2a5fc4; --b:#bf442d; --gold:#d59a12; --water:#6ea9d9;
+  --cell:#f6f2e6; --cell2:#e7e1cf; --wood:#a9793f; --tree:#4c7a4a; --tok-ink:#ffffff;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#11151b; --panel:#1a2029; --ink:#e7ebf1; --muted:#98a4b4; --line:#2f3845;
+    --accent:#45bdb3; --a:#5b8ff0; --b:#e2694f; --gold:#e8ba3d; --water:#3d76a8;
+    --cell:#2b313a; --cell2:#232931; --wood:#8f6a3c; --tree:#3f6b3e; --tok-ink:#ffffff;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#11151b; --panel:#1a2029; --ink:#e7ebf1; --muted:#98a4b4; --line:#2f3845;
+  --accent:#45bdb3; --a:#5b8ff0; --b:#e2694f; --gold:#e8ba3d; --water:#3d76a8;
+  --cell:#2b313a; --cell2:#232931; --wood:#8f6a3c; --tree:#3f6b3e; --tok-ink:#ffffff;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
+.wrap{max-width:440px;margin:0 auto;padding:14px 16px 40px;display:flex;flex-direction:column;gap:10px}
+h1{font-family:var(--display);font-weight:600;font-size:26px;line-height:1.1;margin:0;text-wrap:balance}
+.sub{margin:2px 0 0;color:var(--muted);font-size:13px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tabs button{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 4px;text-align:center;line-height:1.15}
+.tabs button b{display:block;font-family:var(--display);font-size:17px;font-weight:600}
+.tabs button span{font-size:11px;color:var(--muted)}
+.tabs button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:13px;line-height:1.2}
+.chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.chips .star{color:var(--gold);margin-left:3px}
+.chips button[aria-pressed="true"] .star{color:#fff}
+.flow{list-style:none;margin:0;padding:0;display:flex;gap:4px;font-size:11.5px;color:var(--muted)}
+.flow li{flex:1;min-width:0;border-top:3px solid var(--line);padding-top:3px;line-height:1.2}
+.flow li.on{border-color:var(--gold);color:var(--ink);font-weight:600}
+.stagebox{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.hud{display:flex;flex-wrap:wrap;gap:4px 12px;min-height:26px;padding:5px 10px;font-family:var(--display);font-size:15px;font-weight:500;letter-spacing:.02em;border-bottom:1px solid var(--line)}
+.hud span+span::before{content:"";display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--muted);margin-right:12px;vertical-align:middle}
+.board{position:relative;aspect-ratio:5/6;background:var(--panel)}
+.board svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;background:color-mix(in srgb,var(--panel) 82%,transparent)}
+.panel[hidden]{display:none}
+.pbox{width:100%;max-width:330px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.18)}
+.pbox h3{font-family:var(--display);font-size:22px;font-weight:600;margin:0 0 2px;line-height:1.1;text-wrap:balance}
+.pbox .ps{margin:0;color:var(--muted)}
+.pbox.win{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 35%,transparent)}
+.pbox.lose{border-color:var(--b)}
+.pcards{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.pcard{border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:13px;line-height:1.3}
+.pcard b{display:block;font-size:14px}
+.pcard.pick{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.pcard.pick b::after{content:" · picked";color:var(--accent);font-weight:500}
+.pmap{list-style:none;margin:10px 0 6px;padding:0;display:flex;gap:0}
+.pmap li{flex:1;text-align:center;font-size:11.5px;line-height:1.2;position:relative;padding-top:20px;color:var(--muted)}
+.pmap li::before{content:"";position:absolute;top:3px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--panel);border:2px solid var(--line);z-index:1}
+.pmap li::after{content:"";position:absolute;top:8px;left:-50%;width:100%;height:2px;background:var(--line)}
+.pmap li:first-child::after{display:none}
+.pmap li.done::before{background:var(--accent);border-color:var(--accent)}
+.pmap li.here{color:var(--ink);font-weight:600}
+.pmap li.here::before{background:var(--gold);border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 35%,transparent)}
+.pmap li.boss::before{border-color:var(--b);border-radius:2px}
+.cap{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:92px}
+.cap .n{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.cap p{margin:1px 0 0}
+.controls{display:grid;grid-template-columns:auto auto auto 1fr;gap:6px;align-items:center}
+.controls button{background:var(--panel);border:1px solid var(--line);border-radius:8px;height:38px;min-width:44px;padding:0 10px;font-weight:600}
+.controls .play{background:var(--accent);border-color:var(--accent);color:#fff;min-width:74px}
+.speeds{display:flex;gap:4px;justify-content:flex-end}
+.speeds button{min-width:40px;padding:0 6px;font-weight:500;font-size:13px}
+.speeds button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
+#scrub{width:100%;accent-color:var(--accent);margin:0}
+.key{margin:0;font-size:12px;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.card h2{font-family:var(--display);font-size:21px;font-weight:600;margin:0 0 2px;line-height:1.15}
+.card .pickb{display:inline-block;font-family:var(--body);font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;background:var(--gold);color:#1b1500;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.card .what{margin:0 0 8px;color:var(--muted)}
+.card dl{margin:0;display:grid;grid-template-columns:104px 1fr;gap:5px 10px;font-size:14px}
+.card dt{color:var(--muted)}
+.card dd{margin:0}
+.card .against{margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line);font-size:14px}
+.gnote{margin:0;font-size:12.5px;color:var(--muted)}
+/* board */
+.cell{fill:var(--cell);stroke:var(--line);stroke-width:.35}
+.cell.alt{fill:var(--cell2)}
+.cell.t-water{fill:var(--water);stroke:none}
+.cell.t-castle{fill:color-mix(in srgb,var(--gold) 45%,var(--cell))}
+.river{fill:none;stroke:var(--water);stroke-width:4.6;stroke-linecap:round;stroke-linejoin:round}
+.t-ford{fill:color-mix(in srgb,var(--water) 35%,var(--cell));stroke:var(--water);stroke-width:.7;stroke-dasharray:1.6 1.2}
+.t-bridge{fill:var(--wood);stroke:color-mix(in srgb,var(--wood) 60%,#000);stroke-width:.6}
+.t-block{fill:var(--tree);stroke:none}
+.t-goal{fill:color-mix(in srgb,var(--gold) 45%,var(--cell));stroke:var(--gold);stroke-width:.8}
+.hl{stroke-width:1.1;stroke-linejoin:round}
+.hl-go{fill:color-mix(in srgb,var(--accent) 30%,transparent);stroke:var(--accent)}
+.hl-hit{fill:color-mix(in srgb,var(--b) 30%,transparent);stroke:var(--b);stroke-dasharray:2 1.4}
+.hl-goal{fill:color-mix(in srgb,var(--gold) 40%,transparent);stroke:var(--gold)}
+.hl-ford{fill:none;stroke:var(--gold);stroke-width:1.6}
+.pc .body{stroke:rgba(0,0,0,.45);stroke-width:.6}
+.pc.s-a .body{fill:var(--a)}
+.pc.s-b .body{fill:var(--b)}
+.pc.s-b .ring{stroke:rgba(255,255,255,.75)}
+.pc .ring{fill:none;stroke:transparent;stroke-width:.7}
+.pc text{fill:var(--tok-ink);font-family:var(--display);font-weight:600;text-anchor:middle;dominant-baseline:central}
+.pc .wheel{fill:rgba(0,0,0,.55)}
+.pc .crest{fill:var(--gold);stroke:rgba(0,0,0,.45);stroke-width:.5}
+.say rect{fill:var(--ink)}
+.say text{fill:var(--bg);font-family:var(--display);font-weight:600;text-anchor:middle;dominant-baseline:central}
+/* contact sheet (checking only) */
+body.sheetmode .wrap>*:not(#sheet){display:none}
+body.sheetmode .wrap{max-width:none}
+#sheet{display:none}
+body.sheetmode #sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+#sheet .mini{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel);font-size:11.5px}
+#sheet .mini p{margin:0;padding:4px 6px;line-height:1.25}
+#sheet .mini .hud{font-size:11px;min-height:0;padding:3px 6px}
+#sheet .pbox{padding:8px}#sheet .pbox h3{font-size:15px}#sheet .pcard{font-size:10.5px;padding:4px 6px}#sheet .pcard b{font-size:11px}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>War-Chess, Rithmomachia, Camelot</h1>
+    <p class="sub">Each game: the original rules and three hook variants. Placeholder art.</p>
+  </header>
+  <nav class="tabs" id="games" aria-label="Game"></nav>
+  <div class="chips" id="modes" role="group" aria-label="Mode"></div>
+  <ol class="flow" id="flow" aria-label="Game loop"></ol>
+  <section class="stagebox" id="stagebox" aria-label="Animated board"></section>
+  <div class="cap" aria-live="polite"><span class="n" id="stepno"></span><p id="caption"></p></div>
+  <div class="controls">
+    <button id="back" aria-label="Previous step">&#9664;&#9664;</button>
+    <button id="play" class="play">Play</button>
+    <button id="next" aria-label="Next step">&#9654;&#9654;</button>
+    <div class="speeds" id="speeds" role="group" aria-label="Speed"></div>
+  </div>
+  <input type="range" id="scrub" min="0" max="1000" step="1" value="0" aria-label="Scrub through the sequence">
+  <div class="chips" id="cases" role="group" aria-label="Ending"></div>
+  <p class="key" id="key"></p>
+  <section class="card" id="card"></section>
+  <p class="gnote" id="gnote"></p>
+  <section id="sheet"></section>
+</main>
+<script>
+"use strict";
+/* ---------- timing and helpers ---------- */
+const STEP = 2600, MOVE = 1100;
+const NS = "http://www.w3.org/2000/svg";
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = u => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
+function S(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function H(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function along(path, e) {
+  const n = path.length - 1, f = clamp(e) * n, i = Math.min(Math.floor(f), n - 1), t = f - i;
+  return [path[i][0] + (path[i + 1][0] - path[i][0]) * t, path[i][1] + (path[i + 1][1] - path[i][1]) * t];
+}
+
+/* ---------- boards ---------- */
+// War-Chess (1866): squares stand on their corners. Lattice x 0..16, y 0..18, a square where x + y is odd.
+// 143 lattice squares minus 4 the river flows through = 139, as the book states.
+const U = 10;
+const WC_WATER = new Set(["6,7", "7,8", "9,10", "10,11"]);
+const WC_RIVER = [[-0.6, 7.8], [1, 7], [2, 6], [3, 6], [4, 6], [5, 7], [6, 7], [6.5, 7.5], [7, 8], [7.5, 8.5], [8, 9],
+  [8.5, 9.5], [9, 10], [9.5, 10.5], [10, 11], [11, 11], [12, 12], [13, 12], [14, 12], [15, 11], [16.6, 10.2]];
+const BOARDS = {
+  wc: {
+    view: [0, 0, 16, 18], half: U, tok: 6.2, font: 5.4,
+    has(x, y) {
+      if (y < 0 || y > 18 || (x + y) % 2 === 0) return false;
+      if (y === 0 || y === 18) return x >= 3 && x <= 13;
+      if (y === 1 || y === 17) return x >= 0 && x <= 16;
+      return y % 2 === 0 ? x >= 1 && x <= 15 : x >= 2 && x <= 14;
+    },
+    terr(x, y) {
+      const k = x + "," + y;
+      if (WC_WATER.has(k)) return "water";
+      if (k === "8,9") return "bridge";
+      if (k === "3,6" || k === "13,12") return "ford";
+      return "";
+    },
+    shade() { return 0; },
+    pos(x, y) { return [x * U, (18 - y) * U]; },
+    pts(x, y) { const [px, py] = this.pos(x, y); return `${px - U},${py} ${px},${py - U} ${px + U},${py} ${px},${py + U}`; },
+    cells() { const o = []; for (let y = 0; y <= 18; y++) for (let x = 0; x <= 16; x++) if (this.has(x, y)) o.push([x, y]); return o; }
+  }
+};
+function grid(cols, rows, has, terr) {
+  const C = 20;
+  return {
+    view: [0, 0, cols - 1, rows - 1], half: C / 2, tok: 8.2, font: 7.4,
+    has: (x, y) => x >= 0 && y >= 0 && x < cols && y < rows && (!has || has(x, y)),
+    terr: terr || (() => ""),
+    shade: (x, y) => (x + y) % 2,
+    pos: (x, y) => [(x + 0.5) * C, (rows - 1 - y + 0.5) * C],
+    pts(x, y) { const [px, py] = this.pos(x, y), h = C / 2; return `${px - h},${py - h} ${px + h},${py - h} ${px + h},${py + h} ${px - h},${py + h}`; },
+    cells() { const o = []; for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (this.has(x, y)) o.push([x, y]); return o; }
+  };
+}
+BOARDS.rith = grid(8, 16);
+BOARDS.rith6 = grid(6, 6);
+// Camelot: 12 x 16 with cut corners and a two-square castle at each end: 160 squares.
+BOARDS.cam = grid(12, 16, (c, r) => {
+  if (r === 0 || r === 15) return c === 5 || c === 6;
+  if (r === 1 || r === 14) return c >= 2 && c <= 9;
+  if (r === 2 || r === 13) return c >= 1 && c <= 10;
+  return true;
+}, (c, r) => (r === 0 || r === 15 ? "castle" : ""));
+
+/* ---------- pieces ---------- */
+const WC_LABEL = { lt: "Lt", in: "In", cv: "Cv", ar: "Ar", wg: "Wg" };
+function mkPiece(B, p) {
+  const g = S("g", { class: "pc s-" + p.side + " k-" + p.kind });
+  const r = B.tok;
+  let label = p.label !== undefined ? String(p.label) : (WC_LABEL[p.kind] || "");
+  let ty = 0, fs = B.font;
+  switch (p.kind) {
+    case "cit":
+      S("path", { class: "body", d: `M${-r} ${r} V${-r * 0.45} H${-r * 0.55} V${-r} H${-r * 0.18} V${-r * 0.45} H${r * 0.18} V${-r} H${r * 0.55} V${-r * 0.45} H${r} V${r} Z` }, g);
+      S("rect", { x: -r * 0.2, y: r * 0.2, width: r * 0.4, height: r * 0.8, fill: "rgba(0,0,0,.45)" }, g);
+      break;
+    case "wg":
+      S("rect", { class: "body", x: -r, y: -r * 0.7, width: 2 * r, height: r * 1.25, rx: r * 0.3 }, g);
+      S("circle", { class: "wheel", cx: -r * 0.55, cy: r * 0.7, r: r * 0.3 }, g);
+      S("circle", { class: "wheel", cx: r * 0.55, cy: r * 0.7, r: r * 0.3 }, g);
+      ty = -r * 0.08;
+      break;
+    case "ar":
+      S("rect", { class: "body", x: -r * 0.92, y: -r * 0.92, width: r * 1.84, height: r * 1.84, rx: r * 0.28 }, g);
+      break;
+    case "tri":
+      S("polygon", { class: "body", points: `0,${-r * 1.05} ${r * 1.08},${r * 0.85} ${-r * 1.08},${r * 0.85}` }, g);
+      ty = r * 0.22; fs = B.font * 0.9;
+      break;
+    case "sq":
+      S("rect", { class: "body", x: -r * 0.95, y: -r * 0.95, width: r * 1.9, height: r * 1.9, rx: 1 }, g);
+      break;
+    case "pyr":
+      S("rect", { class: "body", x: -r * 1.02, y: -r * 1.02, width: r * 2.04, height: r * 2.04, rx: 1 }, g);
+      S("rect", { x: -r * 0.8, y: -r * 0.8, width: r * 1.6, height: r * 1.6, fill: "none", stroke: "rgba(255,255,255,.8)", "stroke-width": 0.7 }, g);
+      break;
+    case "kn":
+      S("polygon", { class: "crest", points: `${-r * 0.55},${-r * 0.8} 0,${-r * 1.5} ${r * 0.55},${-r * 0.8}` }, g);
+      S("circle", { class: "body", r: r * 1.05 }, g);
+      S("circle", { class: "ring", r: r * 0.66, style: "stroke:rgba(255,255,255,.85)" }, g);
+      break;
+    case "man":
+      S("circle", { class: "body", r: r * 0.86 }, g);
+      break;
+    default:
+      S("circle", { class: "body", r: r }, g);
+  }
+  if (p.kind === "lt") S("circle", { class: "ring", r: r * 0.72, style: "stroke:rgba(255,255,255,.7);stroke-dasharray:1.4 1" }, g);
+  if (label) {
+    if (label.length >= 3) fs *= 0.82;
+    const t = S("text", { y: ty, "font-size": fs }, g);
+    t.textContent = label;
+  }
+  return g;
+}
+
+/* ---------- sequence compiler ---------- */
+const WARN = [];
+function compile(name, steps) {
+  const out = [];
+  let cur = null, scene = null, sceneIdx = -1, hud = [], flow = 0, terr = null;
+  const warn = (k, m) => { const s = name + " step " + (k + 1) + ": " + m; WARN.push(s); console.warn("[mock] " + s); };
+  const okCell = (x, y) => {
+    const b = BOARDS[scene.board];
+    if (!b.has(x, y)) return false;
+    const t = terr.get(x + "," + y) || b.terr(x, y);
+    if (t === "water") return false;
+    return !(scene.blocks || []).some(c => c[0] === x && c[1] === y);
+  };
+  const mk = q => ({ id: q[0], kind: q[1], side: q[2], x: q[3], y: q[4], label: q[5], alive: true });
+  const clone = m => { const n = new Map(); m.forEach((p, id) => n.set(id, Object.assign({}, p))); return n; };
+  steps.forEach((s, k) => {
+    if (s.scene) {
+      scene = s.scene; sceneIdx++; cur = new Map(); terr = new Map();
+      scene.pieces.forEach(q => cur.set(q[0], mk(q)));
+    }
+    if (!cur) { warn(k, "no scene yet"); return; }
+    const before = clone(cur), moves = {}, removes = {}, hl = [], say = [], terrNew = [];
+    (s.a || []).forEach(a => {
+      const op = a[0];
+      if (op === "h") { a[2].forEach(c => { if (!BOARDS[scene.board].has(c[0], c[1])) warn(k, "highlight off board " + c); }); hl.push({ kind: a[1], cells: a[2] }); return; }
+      if (op === "say") { say.push({ x: a[1], y: a[2], text: a[3] }); return; }
+      if (op === "t") { terr.set(a[1] + "," + a[2], a[3]); terrNew.push(a[1] + "," + a[2]); return; }
+      if (op === "+") { cur.set(a[1][0], mk(a[1])); return; }
+      const p = cur.get(a[1]);
+      if (!p) { warn(k, "unknown piece " + a[1]); return; }
+      if (op === "m") { moves[p.id] = [[p.x, p.y], [a[2], a[3]]]; p.x = a[2]; p.y = a[3]; }
+      else if (op === "p") { moves[p.id] = [[p.x, p.y]].concat(a[2]); const l = a[2][a[2].length - 1]; p.x = l[0]; p.y = l[1]; }
+      else if (op === "x") { p.alive = false; removes[p.id] = a[2] === undefined ? 0.7 : a[2]; }
+      else if (op === "set") { Object.assign(p, a[2]); }
+    });
+    const occ = {};
+    cur.forEach(p => {
+      if (!p.alive) return;
+      if (!okCell(p.x, p.y)) warn(k, p.id + " stands on a bad square " + p.x + "," + p.y);
+      const key = p.x + "," + p.y;
+      if (occ[key]) warn(k, occ[key] + " and " + p.id + " share " + key);
+      occ[key] = p.id;
+    });
+    Object.keys(moves).forEach(id => moves[id].forEach(pt => { if (!okCell(pt[0], pt[1])) warn(k, id + " passes a bad square " + pt); }));
+    if (s.hud) hud = s.hud;
+    if (s.f !== undefined) flow = s.f;
+    out.push({ c: s.c, panel: s.panel || null, scene, sceneIdx, before, after: clone(cur), moves, removes, hl, say, hud, flow, terr: new Map(terr), terrNew });
+  });
+  return out;
+}
+
+/* ---------- stage ---------- */
+class Stage {
+  constructor(root) {
+    this.hudEl = H("div", "hud"); root.appendChild(this.hudEl);
+    const b = H("div", "board"); root.appendChild(b);
+    this.svg = S("svg", { preserveAspectRatio: "xMidYMid meet", role: "img", "aria-label": "Game board" }, b);
+    this.panelEl = H("div", "panel"); this.panelEl.hidden = true; b.appendChild(this.panelEl);
+    this.seq = []; this.sceneKey = null; this.lastK = -1;
+  }
+  load(seq) { this.seq = seq; this.sceneKey = null; this.lastK = -1; }
+  buildScene(st) {
+    const sc = st.scene, B = BOARDS[sc.board], svg = this.svg;
+    this.B = B;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const v = sc.view || B.view, a = B.pos(v[0], v[1]), b = B.pos(v[2], v[3]), h = B.half, m = h * 0.3;
+    let x0 = Math.min(a[0], b[0]) - h - m, y0 = Math.min(a[1], b[1]) - h - m;
+    let w = Math.abs(b[0] - a[0]) + 2 * (h + m), hh = Math.abs(b[1] - a[1]) + 2 * (h + m);
+    // a cropped view grows to the stage's 5:6 shape, so it shows more board instead of empty bands
+    if (sc.view) {
+      if (w / hh > 5 / 6) { const nh = w * 6 / 5; y0 -= (nh - hh) / 2; hh = nh; }
+      else { const nw = hh * 5 / 6; x0 -= (nw - w) / 2; w = nw; }
+    }
+    svg.setAttribute("viewBox", `${x0} ${y0} ${w} ${hh}`);
+    const gC = S("g", {}, svg);
+    B.cells().forEach(([x, y]) => {
+      const t = B.terr(x, y);
+      S("polygon", { points: B.pts(x, y), class: "cell" + (B.shade(x, y) ? " alt" : "") + (t === "water" || t === "castle" ? " t-" + t : "") }, gC);
+    });
+    if (sc.board === "wc") {
+      S("polyline", { class: "river", points: WC_RIVER.map(p => B.pos(p[0], p[1]).join(",")).join(" ") }, gC);
+      [[3, 6], [13, 12]].forEach(c => S("polygon", { class: "t-ford", points: B.pts(c[0], c[1]) }, gC));
+      S("polygon", { class: "t-bridge", points: B.pts(8, 9) }, gC);
+    }
+    (sc.goals || []).forEach(c => S("polygon", { class: "t-goal", points: B.pts(c[0], c[1]) }, gC));
+    (sc.blocks || []).forEach(c => {
+      S("polygon", { class: "t-block", points: B.pts(c[0], c[1]) }, gC);
+      const [px, py] = B.pos(c[0], c[1]);
+      S("polygon", { points: `${px},${py - 6} ${px + 5},${py + 4} ${px - 5},${py + 4}`, fill: "rgba(255,255,255,.35)" }, gC);
+    });
+    this.gT = S("g", {}, svg); this.gTn = S("g", {}, svg);
+    this.gH = S("g", {}, svg); this.gP = S("g", {}, svg); this.gS = S("g", {}, svg);
+    this.els = new Map();
+    const ids = new Map();
+    this.seq.forEach(q => {
+      if (q.sceneIdx !== st.sceneIdx) return;
+      q.before.forEach((p, id) => { if (!ids.has(id)) ids.set(id, p); });
+      q.after.forEach((p, id) => { if (!ids.has(id)) ids.set(id, p); });
+    });
+    ids.forEach((p, id) => { const el = mkPiece(B, p); el._side = p.side; this.gP.appendChild(el); this.els.set(id, el); });
+  }
+  stepDom(st) {
+    const B = this.B;
+    [this.gT, this.gTn, this.gH, this.gS].forEach(g => { while (g.firstChild) g.removeChild(g.firstChild); });
+    st.terr.forEach((type, key) => {
+      const c = key.split(",").map(Number);
+      S("polygon", { class: "t-" + type, points: B.pts(c[0], c[1]) }, st.terrNew.includes(key) ? this.gTn : this.gT);
+    });
+    st.hl.forEach(h => h.cells.forEach(c => S("polygon", { class: "hl hl-" + h.kind, points: B.pts(c[0], c[1]) }, this.gH)));
+    st.say.forEach(s => {
+      const [px, py] = B.pos(s.x, s.y), fs = B.font * 1.05, w = s.text.length * fs * 0.5 + fs, hh = fs * 1.55;
+      const g = S("g", { class: "say", transform: `translate(${px},${py})` }, this.gS);
+      S("rect", { x: -w / 2, y: -hh / 2, width: w, height: hh, rx: hh / 2 }, g);
+      const t = S("text", { "font-size": fs }, g); t.textContent = s.text;
+    });
+    Object.keys(st.moves).forEach(id => { const el = this.els.get(id); if (el) this.gP.appendChild(el); });
+    this.hudEl.textContent = "";
+    st.hud.forEach(t => this.hudEl.appendChild(H("span", "", t)));
+    this.panelEl.textContent = "";
+    if (st.panel) this.panelEl.appendChild(mkPanel(st.panel));
+  }
+  draw(k, u) {
+    const st = this.seq[k];
+    if (!st) return;
+    if (this.sceneKey !== st.sceneIdx) { this.buildScene(st); this.sceneKey = st.sceneIdx; this.lastK = -1; }
+    if (this.lastK !== k) { this.lastK = k; this.stepDom(st); }
+    const B = this.B, uu = clamp(u), e = ease(uu);
+    this.els.forEach((el, id) => {
+      const b = st.before.get(id), a = st.after.get(id);
+      let op = 0;
+      if (a) {
+        if (a.alive) op = (!b || !b.alive) ? e : 1;
+        else if (b && b.alive) op = 1 - clamp((e - (st.removes[id] === undefined ? 0.7 : st.removes[id])) / 0.12);
+      }
+      if (op <= 0.001) { el.style.display = "none"; return; }
+      el.style.display = ""; el.style.opacity = op;
+      const mv = st.moves[id], xy = mv ? along(mv, e) : [a.x, a.y], p = B.pos(xy[0], xy[1]);
+      el.setAttribute("transform", `translate(${p[0].toFixed(2)},${p[1].toFixed(2)})`);
+      const src = (uu >= 0.5 || !b) ? a : b;
+      if (el._side !== src.side) { el._side = src.side; el.setAttribute("class", "pc s-" + src.side + " k-" + src.kind); }
+    });
+    const moving = Object.keys(st.moves).length > 0;
+    this.gH.style.opacity = clamp(uu * 4);
+    this.gTn.style.opacity = clamp(uu * 2);
+    this.gS.style.opacity = clamp((uu - (moving ? 0.6 : 0.15)) * 5);
+    if (st.panel) { this.panelEl.hidden = false; this.panelEl.style.opacity = clamp((uu - (moving ? 0.85 : 0)) * 7); }
+    else this.panelEl.hidden = true;
+  }
+}
+function mkPanel(p) {
+  const box = H("div", "pbox" + (p.tone === "win" ? " win" : p.tone === "lose" ? " lose" : ""));
+  box.appendChild(H("h3", "", p.title));
+  if (p.sub) box.appendChild(H("p", "ps", p.sub));
+  if (p.t === "cards") {
+    const w = H("div", "pcards");
+    p.cards.forEach(c => { const d = H("div", "pcard" + (c.pick ? " pick" : "")); d.appendChild(H("b", "", c.n)); d.appendChild(document.createTextNode(c.d)); w.appendChild(d); });
+    box.appendChild(w);
+  }
+  if (p.t === "map") {
+    const ol = H("ol", "pmap");
+    p.nodes.forEach(n => ol.appendChild(H("li", n.s, n.n)));
+    box.appendChild(ol);
+    if (p.note) box.appendChild(H("p", "ps", p.note));
+  }
+  return box;
+}
+
+/* ---------- content: War-Chess (#64) ---------- */
+// Attacker (blue) at the bottom with the Wagon, defender (red) at the top with the Citadel, as in the 1866 set-up.
+const WC_FULL = [
+  ["aC1", "cv", "a", 16, 1], ["aG1", "ar", "a", 14, 1], ["aI1", "in", "a", 12, 1], ["aI2", "in", "a", 10, 1], ["aW", "wg", "a", 8, 1],
+  ["aC2", "cv", "a", 6, 1], ["aG2", "ar", "a", 4, 1], ["aI3", "in", "a", 2, 1], ["aI4", "in", "a", 0, 1], ["aI5", "in", "a", 8, 3],
+  ["aL1", "lt", "a", 14, 5], ["aL2", "lt", "a", 10, 5], ["aL3", "lt", "a", 6, 5], ["aL4", "lt", "a", 2, 5],
+  ["bC1", "cv", "b", 0, 17], ["bG1", "ar", "b", 2, 17], ["bI1", "in", "b", 4, 17], ["bI2", "in", "b", 6, 17], ["bI3", "in", "b", 8, 17],
+  ["bC2", "cv", "b", 10, 17], ["bG2", "ar", "b", 12, 17], ["bI4", "in", "b", 14, 17], ["bI5", "in", "b", 16, 17], ["bK", "cit", "b", 9, 16],
+  ["bL1", "lt", "b", 2, 13], ["bL2", "lt", "b", 6, 13], ["bL3", "lt", "b", 10, 13], ["bL4", "lt", "b", 14, 13]
+];
+const WC_BRIDGE = [["bG", "ar", "b", 6, 11], ["bI", "in", "b", 8, 13], ["bL", "lt", "b", 5, 14],
+  ["aG", "ar", "a", 12, 5], ["aC", "cv", "a", 9, 4], ["aI", "in", "a", 8, 5], ["aL", "lt", "a", 12, 9]];
+const S74_BASE = [
+  { scene: { board: "wc", pieces: WC_FULL }, f: 0, hud: ["Blue attacks", "Red defends"],
+    c: "The 1866 set-up. Blue attacks and must protect its Wagon. Red defends a Citadel. Capturing either one ends the game.",
+    a: [["h", "goal", [[8, 1], [9, 16]]]] },
+  { c: "A river splits the field. It can be crossed only at the two fords and the bridge.", a: [["h", "ford", [[3, 6], [8, 9], [13, 12]]]] },
+  { f: 1, c: "Light infantry scouts ahead: up to 3 squares forward, 2 in any other direction.", a: [["p", "aL2", [[9, 6], [8, 7]]], ["h", "go", [[9, 6], [8, 7]]]] },
+  { c: "Cavalry covers 3 squares in any direction.", a: [["p", "aC1", [[15, 2], [14, 3], [13, 4]]], ["h", "go", [[15, 2], [14, 3], [13, 4]]]] },
+  { scene: { board: "wc", view: [3, 3, 13, 14], pieces: WC_BRIDGE }, f: 2,
+    c: "Close-up at the bridge. Red's gun covers 3 squares along its slanted lines. Blue infantry and cavalry may not enter them.",
+    a: [["h", "hit", [[7, 10], [8, 9], [9, 8]]]] },
+  { c: "Blue rolls its own gun forward. Guns may enter enemy range.", a: [["p", "aG", [[11, 6], [10, 7], [9, 8]]], ["h", "go", [[11, 6], [10, 7], [9, 8]]]] },
+  { c: "A gun takes only another gun. Red answers: its gun crosses the bridge and takes blue's.", a: [["p", "bG", [[7, 10], [8, 9], [9, 8]]], ["x", "aG", 0.85]] },
+  { c: "Guns have no range through their corners. Blue cavalry charges from straight below and takes the gun.", a: [["p", "aC", [[9, 6], [9, 8]]], ["x", "bG", 0.85], ["h", "go", [[9, 6]]]] },
+  { c: "A turn later the bridge is open, and blue infantry marches onto it.", a: [["p", "aI", [[8, 7], [8, 9]]], ["h", "go", [[8, 7], [8, 9]]]] }
+];
+const S74_A = [
+  { scene: { board: "wc", view: [4, 9, 14, 18], pieces: [["bK", "cit", "b", 9, 16], ["bG", "ar", "b", 6, 15], ["bI", "in", "b", 8, 17], ["bI2", "in", "b", 13, 16], ["aC", "cv", "a", 12, 13], ["aI", "in", "a", 11, 12], ["aL", "lt", "a", 8, 11]] },
+    f: 3, c: "Later, deep in red ground: a line of free squares leads to the Citadel, outside the red gun's range.", a: [["h", "go", [[11, 14], [10, 15]]], ["h", "goal", [[9, 16]]]] },
+  { c: "Blue cavalry rides 3 squares and takes the Citadel. Blue wins.", a: [["p", "aC", [[11, 14], [10, 15], [9, 16]]], ["x", "bK", 0.9]],
+    panel: { t: "banner", title: "Citadel taken", sub: "Blue wins", tone: "win" } }
+];
+const S74_B = [
+  { scene: { board: "wc", view: [2, 0, 14, 9], pieces: [["aW", "wg", "a", 8, 1], ["aI", "in", "a", 10, 1], ["aI2", "in", "a", 4, 1], ["aG", "ar", "a", 12, 3], ["bC", "cv", "b", 5, 4], ["bL", "lt", "b", 7, 6]] },
+    f: 3, c: "The other ending. Blue has pushed everything forward, and red cavalry has slipped behind the lines.", a: [["h", "hit", [[6, 3], [7, 2]]], ["h", "goal", [[8, 1]]]] },
+  { c: "It reaches the Wagon in one ride. Red wins.", a: [["p", "bC", [[6, 3], [7, 2], [8, 1]]], ["x", "aW", 0.9]],
+    panel: { t: "banner", title: "Wagon lost", sub: "Red wins", tone: "lose" } }
+];
+const S75 = [
+  { scene: { board: "wc", view: [2, 9, 14, 18], pieces: [["bK", "cit", "b", 9, 16], ["bG", "ar", "b", 8, 13], ["bI", "in", "b", 5, 16], ["aG", "ar", "a", 5, 10], ["aC", "cv", "a", 12, 13]] },
+    f: 0, hud: ["Daily siege 212", "Blue to move"], c: "One position a day, built from the 1866 rules. Today: take the Citadel in 2 moves.",
+    panel: { t: "banner", title: "Daily siege 212", sub: "Take the Citadel in 2 moves" } },
+  { f: 1, c: "Red's gun covers the last square before the Citadel, so your cavalry cannot ride in.", a: [["h", "hit", [[9, 14], [10, 15], [11, 16]]], ["h", "go", [[11, 14]]]] },
+  { c: "Move 1: your gun slides 3 squares and takes theirs.", a: [["p", "aG", [[6, 11], [7, 12], [8, 13]]], ["x", "bG", 0.85]] },
+  { c: "Your gun now covers their infantry, which by rule must step out of range. It is too far away to block the cavalry.", a: [["h", "hit", [[7, 14], [6, 15], [5, 16]]], ["m", "bI", 4, 17]] },
+  { c: "Move 2: cavalry rides 3 squares into the Citadel.", a: [["p", "aC", [[11, 14], [10, 15], [9, 16]]], ["x", "bK", 0.9]] },
+  { f: 2, c: "Solved. The result screen keeps a daily streak.", panel: { t: "banner", title: "Solved in 2 moves", sub: "Streak: 14 days", tone: "win" } }
+];
+const MAP76 = s2 => ({ t: "map", title: "The march on Fort Hale",
+  nodes: [{ n: "Miller's Ford", s: "done" }, { n: "Stone Bridge", s: s2 ? "done" : "here" }, { n: "Twin Fords", s: s2 ? "here" : "todo" }, { n: "Fort Hale", s: "boss" }],
+  note: s2 ? "Army 10 of 13 · Supplies 3 · Engineers" : "Army 11 of 13 · Supplies 3" });
+const S76 = [
+  { scene: { board: "wc", view: [3, 3, 13, 14], pieces: WC_BRIDGE.filter(p => p[0] !== "bI").concat([["bD", "cit", "b", 8, 11]]) },
+    f: 0, hud: ["Army 11 of 13", "Supplies 3"], c: "A campaign of sieges. The army you start with has to last: a piece lost in one battle stays lost.", panel: MAP76(false) },
+  { f: 1, c: "Battle 2, the Stone Bridge. Goal: cross the river and take the depot behind it.", a: [["h", "goal", [[8, 11]]], ["h", "hit", [[7, 10], [8, 9], [9, 8]]]] },
+  { c: "Their gun holds the bridge. You offer a trade of guns to open it.", a: [["p", "aG", [[11, 6], [10, 7], [9, 8]]]] },
+  { hud: ["Army 10 of 13", "Supplies 3"], c: "Red takes your gun. In this mode it is gone for the rest of the campaign.", a: [["p", "bG", [[7, 10], [8, 9], [9, 8]]], ["x", "aG", 0.85]] },
+  { c: "Your cavalry takes their gun from the corner.", a: [["p", "aC", [[9, 6], [9, 8]]], ["x", "bG", 0.85]] },
+  { c: "Over the next two turns, infantry crosses the bridge", a: [["p", "aI", [[8, 7], [8, 9]]]] },
+  { c: "and takes the depot. Battle won with 10 pieces left.", a: [["m", "aI", 8, 11], ["x", "bD", 0.75]] },
+  { f: 2, c: "Spoils: one of three upgrades that bend the 1866 rules.", panel: { t: "cards", title: "Spoils of the Stone Bridge", cards: [
+    { n: "Engineers", d: "Once per battle, lay a bridge on any river square.", pick: true },
+    { n: "Horse artillery", d: "Guns may also move straight." },
+    { n: "Forage", d: "+2 supplies. Supplies buy back a lost piece." }] } },
+  { scene: { board: "wc", view: [3, 4, 13, 15], pieces: [["aI", "in", "a", 9, 8], ["aC", "cv", "a", 11, 6], ["aL", "lt", "a", 5, 6], ["bG", "ar", "b", 9, 12], ["bI", "in", "b", 11, 14], ["bL", "lt", "b", 6, 13]] },
+    f: 3, c: "Battle 3. This time red's gun covers every square off the bridge.", panel: MAP76(true) },
+  { c: "Engineers lay a second bridge right below the gun, on the corner where it has no range.", a: [["t", 9, 10, "bridge"], ["h", "hit", [[8, 11], [7, 10], [6, 9]]]] },
+  { c: "Your infantry crosses it and takes the gun.", a: [["p", "aI", [[9, 10], [9, 12]]], ["x", "bG", 0.85], ["h", "go", [[9, 10]]]] }
+];
+const S77 = [
+  { scene: { board: "wc", pieces: [["aK", "cit", "a", 7, 2], ["aG1", "ar", "a", 7, 6], ["aG2", "ar", "a", 5, 2], ["aC", "cv", "a", 3, 2], ["aI", "in", "a", 9, 4], ["aL", "lt", "a", 11, 6],
+      ["bG", "ar", "b", 5, 8], ["bI", "in", "b", 8, 11], ["bC", "cv", "b", 10, 13], ["bL", "lt", "b", 6, 11]] },
+    f: 0, hud: ["Wave 3 of 10", "Citadel intact"], c: "Roles flipped: you defend the Citadel with a handful of pieces. Waves cross the river, each stronger than the last." },
+  { f: 1, c: "Your gun covers all three squares off the bridge. No enemy foot or horse may step there.", a: [["h", "hit", [[8, 7], [9, 8], [10, 9]]]] },
+  { c: "Wave 3 sends a gun to the left ford, which your guns do not reach.", a: [["p", "bG", [[4, 7], [3, 6]]]] },
+  { c: "Your cavalry charges it from the corner.", a: [["p", "aC", [[3, 4], [3, 6]]], ["x", "bG", 0.85]] },
+  { c: "Their infantry reaches the bridge and stops: every square beyond it is under your gun.", a: [["m", "bI", 8, 9], ["h", "hit", [[8, 7], [9, 8], [10, 9]]]] },
+  { f: 2, c: "Wave held. Choose one reinforcement before the next.", panel: { t: "cards", title: "Wave 3 held", cards: [
+    { n: "Third gun", d: "Cover the right ford as well.", pick: true },
+    { n: "Two light infantry", d: "Fast pieces to retake a crossing." },
+    { n: "Earthworks", d: "The Citadel survives one capture." }] } },
+  { f: 0, hud: ["Wave 4 of 10", "Citadel intact"], c: "Wave 4 brings two guns and more cavalry. The run ends when the Citadel falls. Score: waves held.",
+    a: [["+", ["aG3", "ar", "a", 12, 9]], ["+", ["bG2", "ar", "b", 7, 12]], ["+", ["bG3", "ar", "b", 2, 9]], ["+", ["bC2", "cv", "b", 12, 13]]] }
+];
+
+/* ---------- content: Rithmomachia (#65) ---------- */
+const RF = [
+  ["w289", "sq", "a", 0, 0, 289], ["w169", "sq", "a", 1, 0, 169], ["w81s", "sq", "a", 6, 0, 81], ["w25s", "sq", "a", 7, 0, 25],
+  ["w153", "sq", "a", 0, 1, 153], ["w91", "pyr", "a", 1, 1, 91], ["w49", "tri", "a", 2, 1, 49], ["w42", "tri", "a", 3, 1, 42], ["w20", "tri", "a", 4, 1, 20], ["w25t", "tri", "a", 5, 1, 25], ["w45", "sq", "a", 6, 1, 45], ["w15", "sq", "a", 7, 1, 15],
+  ["w81t", "tri", "a", 0, 2, 81], ["w72", "tri", "a", 1, 2, 72], ["w64", "round", "a", 2, 2, 64], ["w36", "round", "a", 3, 2, 36], ["w16", "round", "a", 4, 2, 16], ["w4b", "round", "a", 5, 2, 4], ["w6t", "tri", "a", 6, 2, 6], ["w9", "tri", "a", 7, 2, 9],
+  ["w8", "round", "a", 2, 3, 8], ["w6", "round", "a", 3, 3, 6], ["w4", "round", "a", 4, 3, 4], ["w2", "round", "a", 5, 3, 2],
+  ["b3", "round", "b", 2, 12, 3], ["b5", "round", "b", 3, 12, 5], ["b7", "round", "b", 4, 12, 7], ["b9", "round", "b", 5, 12, 9],
+  ["b16", "tri", "b", 0, 13, 16], ["b12", "tri", "b", 1, 13, 12], ["b9b", "round", "b", 2, 13, 9], ["b25", "round", "b", 3, 13, 25], ["b49", "round", "b", 4, 13, 49], ["b81", "round", "b", 5, 13, 81], ["b90", "tri", "b", 6, 13, 90], ["b100", "tri", "b", 7, 13, 100],
+  ["b28", "sq", "b", 0, 14, 28], ["b66", "sq", "b", 1, 14, 66], ["b36", "tri", "b", 2, 14, 36], ["b30", "tri", "b", 3, 14, 30], ["b56", "tri", "b", 4, 14, 56], ["b64", "tri", "b", 5, 14, 64], ["b120", "sq", "b", 6, 14, 120], ["b190", "pyr", "b", 7, 14, 190],
+  ["b49s", "sq", "b", 0, 15, 49], ["b121", "sq", "b", 1, 15, 121], ["b225", "sq", "b", 6, 15, 225], ["b361", "sq", "b", 7, 15, 361]
+];
+const S78 = [
+  { scene: { board: "rith", pieces: RF }, f: 0, hud: ["Blue: the even family", "Red: the odd family"],
+    c: "Two armies of numbers on an 8 by 16 board. Rounds step 1 diagonally, triangles move exactly 2 straight, squares exactly 3." },
+  { scene: { board: "rith", view: [0, 0, 7, 9], pieces: RF }, c: "Blue's half, closer. A round steps 1 diagonally and a triangle slides 2 straight.", a: [["m", "w8", 1, 4], ["m", "w6t", 6, 4], ["h", "go", [[1, 4], [6, 3], [6, 4]]]] },
+  { scene: { board: "rith", view: [0, 4, 7, 11], pieces: [["m25", "tri", "a", 3, 5, 25], ["r25", "round", "b", 3, 7, 25], ["a6", "tri", "a", 1, 9, 6], ["r30", "tri", "b", 7, 9, 30], ["r12", "tri", "b", 5, 5, 12], ["a8", "round", "a", 4, 4, 8], ["a4", "round", "a", 7, 7, 4]] },
+    f: 1, c: "Meeting: your 25 could land on their 25, two squares away. Equal numbers: theirs is removed and yours stays where it is.", a: [["h", "go", [[3, 6], [3, 7]]], ["x", "r25", 0.7], ["say", 3, 7, "25 = 25"]] },
+  { c: "Assault: 6 times the 5 empty squares between them makes 30. The 30 falls.", a: [["h", "go", [[2, 9], [3, 9], [4, 9], [5, 9], [6, 9]]], ["x", "r30", 0.7], ["say", 4, 9, "6 × 5 = 30"]] },
+  { c: "Ambush: the 4 steps in. Now 8 and 4 stand on both sides of the 12, and 8 + 4 = 12.", a: [["m", "a4", 6, 6], ["x", "r12", 0.9], ["say", 5, 5, "8 + 4 = 12"]] },
+  { scene: { board: "rith", view: [0, 8, 7, 15], pieces: [["v2", "round", "a", 2, 10, 2], ["v4", "round", "a", 3, 10, 4], ["v6", "tri", "a", 4, 8, 6], ["v16", "round", "a", 6, 9, 16], ["x9", "round", "b", 6, 12, 9], ["x121", "sq", "b", 1, 14, 121], ["x49", "round", "b", 5, 13, 49]] },
+    f: 2, c: "The real goal is a harmony: three of your numbers in a line on the enemy half, rising in a steady progression.", a: [["h", "goal", [[2, 10], [3, 10], [4, 10]]]] },
+  { c: "The 6 slides 2 squares into line: 2, 4, 6 rise in equal steps. Blue wins by triumph.", a: [["m", "v6", 4, 10], ["say", 3, 12, "2 · 4 · 6"]],
+    panel: { t: "banner", title: "Triumph", sub: "2 · 4 · 6: equal steps of 2", tone: "win" } }
+];
+const S79 = [
+  { scene: { board: "rith6", pieces: [["p8", "round", "a", 2, 2, 8], ["p4", "round", "a", 5, 5, 4], ["e12", "tri", "b", 3, 3, 12], ["e9", "round", "b", 0, 4, 9], ["e25", "round", "b", 4, 1, 25]] },
+    f: 0, hud: ["Round 2 of 8", "Target 120", "Moves 3"], c: "A run of short rounds on a small board. Each round: beat the target score in 3 moves. First, recruit one number.",
+    panel: { t: "cards", title: "Recruit one piece", cards: [{ n: "Triangle 6", d: "Moves exactly 2 straight.", pick: true }, { n: "Round 16", d: "Steps 1 diagonally." }, { n: "Square 15", d: "Moves exactly 3 straight." }] } },
+  { f: 1, c: "The 6 joins your 4 and 8. A red 12 sits in the middle of the board.", a: [["+", ["p6", "tri", "a", 1, 3, 6]]] },
+  { hud: ["Round 2 of 8", "Target 120", "Moves 2"], c: "Move 1, an ambush: 4 + 8 = 12. Captured numbers change sides, so the 12 is now yours.", a: [["m", "p4", 4, 4], ["set", "e12", { side: "a" }], ["say", 2, 5, "4 + 8 = 12"]] },
+  { f: 2, hud: ["Round 2 of 8", "Target 120", "Moves 1"], c: "Move 2: the 6 drops 2 squares. 6, 8 and 12 now stand in one line.", a: [["m", "p6", 1, 1], ["h", "goal", [[1, 1], [2, 2], [3, 3]]]] },
+  { f: 3, hud: ["Round 2 of 8", "Score 130 of 120", "Moves 1"], c: "6 · 8 · 12 is a harmonic line, the rarest kind: sum 26, times 5. Target beaten with a move to spare.", a: [["h", "goal", [[1, 1], [2, 2], [3, 3]]], ["say", 3, 5, "26 × 5 = 130"]] },
+  { f: 4, c: "Between rounds, relics bend the scoring rules. This is where builds come from.", panel: { t: "cards", title: "Choose a relic", cards: [
+    { n: "Abbot's ledger", d: "Squares count twice in any line." }, { n: "Golden mean", d: "Harmonic lines score ×8 instead of ×5.", pick: true }, { n: "Counting stones", d: "+1 move every round." }] } },
+  { f: 0, hud: ["Round 3 of 8", "Target 300", "Moves 3"], c: "Every third round is a boss with a rule of its own. Miss a target and the run ends.",
+    panel: { t: "banner", title: "Boss: the Odd Legion", sub: "Only odd totals score this round" } }
+];
+const S80 = [
+  { scene: { board: "rith6", pieces: [["t36", "tri", "b", 5, 3, 36], ["q9", "tri", "a", 0, 1, 9], ["q6", "tri", "a", 2, 0, 6], ["q8", "round", "a", 3, 1, 8], ["q4", "round", "a", 1, 4, 4], ["d49", "round", "b", 4, 5, 49]] },
+    f: 0, hud: ["Daily capture 88", "1 move"], c: "One arithmetic position a day. Today: take the 36 in one move.", panel: { t: "banner", title: "Daily capture 88", sub: "Take the 36 in one move" } },
+  { f: 1, c: "Three ways to capture: an equal number, two pieces on either side that add up, or a small number times the empty squares between.", a: [["h", "goal", [[5, 3]]]] },
+  { c: "The 6 would need 6 empty squares before the 36. The board is too short for that.", a: [["h", "hit", [[2, 0]]], ["say", 4, 0, "6 × 6 = 36 ?"]] },
+  { c: "The 9 slides up 2 squares onto the row of the 36.", a: [["m", "q9", 0, 3]] },
+  { c: "4 empty squares lie between them: 9 × 4 = 36.", a: [["h", "go", [[1, 3], [2, 3], [3, 3], [4, 3]]], ["x", "t36", 0.7], ["say", 3, 3, "9 × 4 = 36"]] },
+  { f: 2, c: "Solved. The same result screen with a daily streak.", panel: { t: "banner", title: "Solved in 1 move", sub: "Streak: 9 days", tone: "win" } }
+];
+const S81 = [
+  { scene: { board: "rith6", pieces: [["l8", "round", "a", 1, 2, 8], ["l16", "tri", "b", 5, 3, 16], ["l4", "round", "a", 0, 0, 4]] },
+    f: 0, hud: ["Chapter 2 of 9"], c: "A story campaign that teaches the old game one rule at a time, set in the monastery schools where it was played for centuries.",
+    panel: { t: "banner", title: "Chapter 2: The Scriptorium", sub: "Brother Asilo teaches the assault" } },
+  { f: 1, c: "A lesson board holds three pieces only. The game shows where to move.", a: [["h", "go", [[2, 3]]]] },
+  { c: "Your 8 steps diagonally onto the row of the 16.", a: [["m", "l8", 2, 3]] },
+  { c: "2 empty squares between them: 8 × 2 = 16. Rule learned: the assault.", a: [["h", "go", [[3, 3], [4, 3]]], ["x", "l16", 0.7], ["say", 3, 4, "8 × 2 = 16"]] },
+  { scene: { board: "rith", view: [0, 4, 7, 11], pieces: [["d25", "tri", "a", 3, 5, 25], ["d25r", "round", "b", 3, 7, 25], ["d6", "tri", "a", 1, 9, 6], ["d8", "round", "a", 5, 6, 8], ["d7", "round", "b", 6, 9, 7], ["d12", "tri", "b", 2, 8, 12], ["d30", "tri", "b", 6, 10, 30]] },
+    f: 2, hud: ["Duel: Brother Odo", "Captured 2 of 3"], c: "Each chapter ends in a duel that uses the rules learned so far. This one: take 3 pieces to win." },
+  { hud: ["Duel: Brother Odo", "Captured 3 of 3"], c: "An equal number two squares away: your 25 meets their 25. Duel won.", a: [["h", "go", [[3, 6], [3, 7]]], ["x", "d25r", 0.7], ["say", 3, 7, "25 = 25"]] },
+  { f: 3, c: "The next chapter adds one more rule. Nine chapters cover the whole game.", panel: { t: "banner", title: "Chapter 3 unlocked", sub: "The harmony of three", tone: "win" } }
+];
+
+/* ---------- content: Camelot (#66) ---------- */
+const CF = [["wC6", "kn", "a", 2, 5], ["wJ6", "kn", "a", 9, 5], ["wD7", "kn", "a", 3, 6], ["wI7", "kn", "a", 8, 6],
+  ["bC11", "kn", "b", 2, 10], ["bJ11", "kn", "b", 9, 10], ["bD10", "kn", "b", 3, 9], ["bI10", "kn", "b", 8, 9]];
+for (let c = 3; c <= 8; c++) { CF.push(["w" + c + "_6", "man", "a", c, 5]); CF.push(["b" + c + "_11", "man", "b", c, 10]); }
+for (let c = 4; c <= 7; c++) { CF.push(["w" + c + "_7", "man", "a", c, 6]); CF.push(["b" + c + "_10", "man", "b", c, 9]); }
+const S82 = [
+  { scene: { board: "cam", pieces: CF }, f: 0, hud: ["Each side: 4 knights, 10 men"],
+    c: "The 1930 set-up. Both armies start in the middle, two rows apart. Win by putting two pieces in the enemy castle.", a: [["h", "goal", [[5, 15], [6, 15], [5, 0], [6, 0]]]] },
+  { f: 1, c: "Plain move: any piece steps one square in any direction.", a: [["m", "w4_7", 4, 7]] },
+  { c: "Canter: leap over one of your own pieces to the empty square behind it.", a: [["p", "w4_6", [[6, 7]]], ["h", "go", [[6, 7]]]] },
+  { scene: { board: "cam", view: [1, 3, 10, 12], pieces: [["K", "kn", "a", 3, 5], ["m1", "man", "a", 4, 6], ["m2", "man", "a", 9, 6], ["r1", "man", "b", 6, 8], ["r2", "man", "b", 7, 10], ["r3", "man", "b", 9, 7], ["rk", "kn", "b", 4, 10], ["r4", "man", "b", 2, 9]] },
+    f: 2, c: "Jump: leap over an enemy to capture it. If a capture is possible, you must take it.", a: [["p", "m2", [[9, 8]]], ["x", "r3", 0.5]] },
+  { c: "A turn later, a knight's charge: a canter first, then jumps, all in one move. Only knights may combine them. Two men fall.", a: [["p", "K", [[5, 7], [7, 9], [7, 11]]], ["x", "r1", 0.5], ["x", "r2", 0.83], ["h", "go", [[5, 7], [7, 9], [7, 11]]]] },
+  { scene: { board: "cam", view: [1, 7, 10, 15], pieces: [["A", "man", "a", 6, 15], ["Kn", "kn", "a", 5, 13], ["B", "man", "a", 7, 10], ["g1", "man", "b", 5, 14], ["g2", "man", "b", 8, 12], ["g3", "kn", "b", 2, 11]] },
+    f: 3, c: "Endgame. One blue man already stands in the red castle. A second piece inside wins.", a: [["h", "goal", [[5, 15], [6, 15]]]] },
+  { c: "The knight jumps the last guard and lands in the castle. Blue wins.", a: [["p", "Kn", [[5, 15]]], ["x", "g1", 0.5]],
+    panel: { t: "banner", title: "Castle taken", sub: "Two pieces inside: blue wins", tone: "win" } }
+];
+const S83 = [
+  { scene: { board: "cam", view: [1, 3, 10, 12], pieces: [["K", "kn", "a", 2, 4], ["a", "man", "a", 3, 5], ["b", "man", "a", 5, 6], ["d", "man", "a", 7, 6], ["e1", "man", "b", 7, 7], ["e2", "man", "b", 8, 9], ["e3", "man", "b", 7, 10], ["e4", "man", "b", 5, 9]] },
+    f: 0, hud: ["Daily charge 51", "1 move"], c: "One position a day. Today: capture all 4 red men in a single move.", panel: { t: "banner", title: "Daily charge 51", sub: "Capture 4 in one move" } },
+  { f: 1, c: "The obvious jump chain takes only two men.", a: [["h", "hit", [[7, 7], [8, 9]]], ["h", "go", [[7, 8], [9, 10]]], ["say", 9, 11, "takes 2"]] },
+  { c: "The answer starts at the back. The knight canters over two friends", a: [["p", "K", [[4, 6], [6, 6]]], ["h", "go", [[4, 6], [6, 6]]]] },
+  { c: "and keeps going: in the same move it jumps all four.", a: [["p", "K", [[8, 8], [8, 10], [6, 10], [4, 8]]], ["x", "e1", 0.125], ["x", "e2", 0.375], ["x", "e3", 0.625], ["x", "e4", 0.875], ["say", 6, 11, "6 leaps"]] },
+  { f: 2, c: "Solved. Long chains are the reward: they are fun to watch and easy to share.", panel: { t: "banner", title: "Solved: 4 captured", sub: "Longest chain today: 6 leaps", tone: "win" } }
+];
+const MAP84 = s2 => ({ t: "map", title: "Road to the Black Castle",
+  nodes: [{ n: "The Ford", s: "done" }, { n: "Thornwood", s: s2 ? "done" : "here" }, { n: "The Moat", s: s2 ? "here" : "todo" }, { n: "Black Castle", s: "boss" }],
+  note: s2 ? "Band of 5 · Gold 20 · Lancer" : "Band of 5 · Gold 12" });
+const S84 = [
+  { scene: { board: "cam", view: [1, 3, 10, 12], blocks: [[6, 6], [8, 8], [2, 11], [9, 10]], goals: [[7, 12], [8, 12]],
+      pieces: [["Ka", "kn", "a", 3, 6], ["Kb", "kn", "a", 6, 4], ["ma", "man", "a", 4, 4], ["mb", "man", "a", 4, 6], ["mc", "man", "a", 4, 3], ["g1", "man", "b", 2, 9], ["g2", "man", "b", 6, 9], ["g3", "man", "b", 4, 10], ["g4", "man", "b", 7, 11], ["g5", "man", "b", 9, 11]] },
+    f: 0, hud: ["Band of 5", "Gold 12"], c: "A run of small boards on the road to the Black Castle. Your band of knights and men carries over from board to board.", panel: MAP84(false) },
+  { f: 1, c: "Thornwood: trees block squares. Get a knight to the gate at the top.", a: [["h", "goal", [[7, 12], [8, 12]]]] },
+  { c: "A man canters over two friends and becomes a stepping stone.", a: [["p", "mc", [[4, 5], [4, 7]]], ["h", "go", [[4, 5], [4, 7]]]] },
+  { c: "Next turn the knight uses him: a canter, two jumps, and it lands on the gate.", a: [["p", "Ka", [[5, 8], [7, 10], [7, 12]]], ["x", "g2", 0.5], ["x", "g4", 0.83]] },
+  { f: 2, hud: ["Band of 5", "Gold 20"], c: "Board cleared. Draft one new power for the band.", panel: { t: "cards", title: "Draft a power", cards: [
+    { n: "Lancer", d: "A charge may end with one plain step.", pick: true }, { n: "Squire", d: "One man may charge like a knight on each board." }, { n: "Banner", d: "Start every board with one extra man." }] } },
+  { f: 3, c: "Next: the Moat, where the middle of the board is water. Lose every knight and the run ends.", panel: MAP84(true) }
+];
+const S85 = [
+  { scene: { board: "cam", view: [0, 0, 11, 10], pieces: [["K1", "kn", "a", 3, 2], ["K2", "kn", "a", 4, 3], ["K3", "kn", "a", 7, 2], ["K4", "kn", "a", 8, 3],
+      ["a", "man", "b", 5, 6], ["b", "man", "b", 7, 6], ["c", "man", "b", 3, 6], ["d", "man", "b", 4, 8], ["e", "man", "b", 6, 8], ["f", "man", "b", 8, 8], ["g", "man", "b", 2, 8]] },
+    f: 0, hud: ["Wave 2", "Castle: 0 of 2 inside"], c: "Four knights against a horde of men. If two of them get into your castle, the run is over.", a: [["h", "goal", [[5, 0], [6, 0]]]] },
+  { c: "The horde steps forward every turn.", a: [["m", "a", 5, 5], ["m", "b", 7, 5], ["m", "c", 3, 5], ["m", "d", 4, 7], ["m", "e", 6, 7], ["m", "f", 8, 7], ["m", "g", 2, 7]] },
+  { f: 1, c: "You answer with one charge: canter over a fellow knight, then jump three men in a row.", a: [["p", "K1", [[5, 4], [5, 6], [7, 8], [9, 6]]], ["x", "a", 0.375], ["x", "e", 0.625], ["x", "f", 0.875], ["say", 6, 9, "charge × 3"]] },
+  { f: 0, c: "The survivors keep coming and close in on your knights.", a: [["m", "b", 7, 4], ["m", "c", 3, 4], ["m", "d", 4, 6], ["m", "g", 2, 6]] },
+  { f: 1, c: "Captures are compulsory, which works for you here: the knight takes the man beside it.", a: [["p", "K4", [[6, 5]]], ["x", "b", 0.5]] },
+  { f: 2, hud: ["Wave 2 cleared", "Castle: 0 of 2 inside"], c: "A few turns later the wave is gone. Pick one upgrade.", a: [["x", "c", 0.1], ["x", "d", 0.2], ["x", "g", 0.3]],
+    panel: { t: "cards", title: "Wave 2 cleared", cards: [{ n: "Fifth knight", d: "One more piece to canter over." }, { n: "Second wind", d: "A charge may canter again after a jump.", pick: true }, { n: "Moat", d: "The horde needs 3 inside to win." }] } },
+  { f: 0, hud: ["Wave 3", "Castle: 0 of 2 inside"], c: "Wave 3 mixes enemy knights into the horde. Score: waves survived.",
+    a: [["+", ["n1", "kn", "b", 4, 9]], ["+", ["n2", "kn", "b", 7, 9]], ["+", ["h1", "man", "b", 5, 8]], ["+", ["h2", "man", "b", 6, 8]], ["+", ["h3", "man", "b", 3, 8]], ["+", ["h4", "man", "b", 8, 8]], ["+", ["h5", "man", "b", 10, 8]]] }
+];
+
+/* ---------- games, modes, option cards ---------- */
+const GAMES = [
+  { no: "#64", name: "War-Chess", when: "New York, 1866",
+    key: "Lt light infantry · In line infantry · Cv cavalry · Ar artillery (square) · Wg wagon · tower: Citadel",
+    note: "Rules read in full from the 1866 book. The board is redrawn from its plates: 139 squares standing on their corners.",
+    modes: [
+      { no: "#74", name: "Original rules", flow: ["Set up", "March", "Fight for the crossings", "Take Citadel or Wagon"], base: S74_BASE,
+        cases: [{ name: "Blue takes the Citadel", steps: S74_A }, { name: "Red takes the Wagon", steps: S74_B }],
+        what: "The game as published: two players, or one against the computer, on the full board.",
+        gain: "A finished ruleset. The computer opponent is easy to build because nothing is hidden.",
+        cost: "Never tested as a modern game. Board games sold without a twist earn little.",
+        steam: "Dark Chess 157 reviews. Plain chess and checkers titles: no count reported.", time: "2 to 3 months" },
+      { no: "#75", name: "Siege puzzles", flow: ["Today's position", "Find the line", "Solved, share"], steps: S75,
+        what: "One position a day: take the Citadel in N moves.",
+        gain: "Cheapest to build. A solver can check every puzzle because nothing is hidden. Fits a phone.",
+        cost: "Needs a steady supply of good positions. Low price point.",
+        steam: "Chess puzzle titles: none with a reported review count.", time: "2 to 3 months" },
+      { no: "#76", name: "Campaign march", pick: true, flow: ["Map", "Battle", "Spoils", "Next battle"], steps: S76,
+        what: "A run of sieges. Your army carries its losses from battle to battle; spoils bend the rules.",
+        gain: "Built on what only this game has: an attacker who must also guard a supply Wagon, and crossings as chokepoints. Single-player.",
+        cost: "The most content and balancing. Upgrades can break a ruleset this tight.",
+        steam: "Into the Breach 19,265 · Shotgun King 6,036 · Passant 380 · Chess Survivors 157", time: "5 to 8 months",
+        against: "The middle outcome for chess-like run games is a few hundred reviews. And the 1866 rules have never been playtested, so the campaign could sit on a core that is not fun." },
+      { no: "#77", name: "Last stand", flow: ["Wave arrives", "Hold the crossings", "Reinforce"], steps: S77,
+        what: "You defend the Citadel against waves that must cross the river.",
+        gain: "Short sessions and a clear score. Guns that deny squares read like tower defence with chess moves.",
+        cost: "Needs a wave director that stays fair. Thin without a campaign around it.",
+        steam: "Shotgun King 6,036 (one side against many) · Chess Survivors 157", time: "3 to 5 months" }
+    ] },
+  { no: "#65", name: "Rithmomachia", when: "Europe, c. 1030",
+    key: "Circle: round · triangle · square · double square: pyramid. Blue holds the even family, red the odd.",
+    note: "Piece values are confirmed. The starting layout and capture rules follow the common medieval version; sources differ in the details.",
+    modes: [
+      { no: "#78", name: "Original rules", flow: ["Set up", "Capture by arithmetic", "Line up a harmony"], steps: S78,
+        what: "The common medieval rules, with captured pieces simply removed.",
+        gain: "No rival on Steam at all. A real game with 600 years of play behind it.",
+        cost: "Heavy rules that differ by source. It reads as homework.",
+        steam: "Maths and arithmetic titles: none with a reported review count.", time: "3 to 4 months" },
+      { no: "#79", name: "Harmony run", pick: true, flow: ["Recruit", "Capture", "Line up", "Score", "Relic"], steps: S79,
+        what: "Short rounds on a small board: form lines of numbers for multipliers, recruit pieces and relics between rounds.",
+        gain: "Lines of numbers score like poker hands, so the arithmetic hides inside combos. The highest ceiling of all twelve modes.",
+        cost: "In practice a new design that borrows the pieces. Heavy balancing.",
+        steam: "Balatro 164,369 · Peglin 16,872 · Luck be a Landlord 10,293. Maths-labelled games: none reported.", time: "5 to 8 months",
+        against: "Balatro works because everyone already knows poker hands. Nobody knows what a harmonic line is, so this game must teach its own scoring from zero, and that is where number games lose players." },
+      { no: "#80", name: "Capture puzzles", flow: ["Today's position", "Find the capture", "Solved, share"], steps: S80,
+        what: "One arithmetic position a day: take a given number in N moves.",
+        gain: "Cheapest to build. Natural for phones and for classrooms.",
+        cost: "Maths games do not sell on Steam. Needs a mobile or school channel instead.",
+        steam: "Maths and arithmetic titles: none with a reported review count.", time: "2 to 3 months" },
+      { no: "#81", name: "Monastery campaign", flow: ["Chapter", "Lesson", "Duel", "Next chapter"], steps: S81,
+        what: "A story that teaches the full game rule by rule, each chapter ending in a duel.",
+        gain: "A setting no rival has. Solves the teaching problem step by step.",
+        cost: "Needs the whole ruleset and a good computer opponent. Niche audience.",
+        steam: "None found.", time: "6 to 9 months" }
+    ] },
+  { no: "#66", name: "Camelot", when: "Parker, 1930",
+    key: "Crested piece: knight · plain piece: man · gold squares: castle",
+    note: "Board, set-up and moves are confirmed. The name Camelot is off limits for a product.",
+    modes: [
+      { no: "#82", name: "Original rules", flow: ["Set up", "Move and canter", "Jump and charge", "Storm the castle"], steps: S82,
+        what: "The 1930 game: two players, or one against the computer.",
+        gain: "A proven design that sold for decades. Easy to learn.",
+        cost: "Plays like a relative of checkers, and checkers does not sell.",
+        steam: "Checkers titles: none with a reported review count.", time: "2 to 3 months" },
+      { no: "#83", name: "Charge puzzles", flow: ["Today's position", "Find the chain", "Solved, share"], steps: S83,
+        what: "One position a day: find the charge that captures everything.",
+        gain: "Long chains are satisfying to watch and easy to share. Cheap.",
+        cost: "Low price point. Needs many good positions.",
+        steam: "Chess and checkers puzzle titles: none reported.", time: "2 to 3 months" },
+      { no: "#84", name: "Castle rush", flow: ["Map", "Board", "Draft a power", "Next board"], steps: S84,
+        what: "A run of small boards with obstacles. Your band carries over and drafts powers.",
+        gain: "The proven run pattern, with the charge giving it a feel of its own.",
+        cost: "Enters the crowded chess-roguelike field late.",
+        steam: "Shotgun King 6,036 · Gambonanza 2,214 · The Ouroboros King 486 · Pawnbarian 454 · Passant 380", time: "5 to 8 months" },
+      { no: "#85", name: "Knights against the horde", pick: true, flow: ["Wave marches", "Charge", "Upgrade"], steps: S85,
+        what: "Four knights against waves of men marching on your castle.",
+        gain: "Few strong pieces against many weak ones shows off the charge every turn. Shorter to build than a full run.",
+        cost: "One idea carries the whole game. Needs variety in waves and upgrades.",
+        steam: "Shotgun King 6,036 uses the same asymmetry · Chess Survivors 157", time: "3 to 5 months",
+        against: "Shotgun King already owns this asymmetry and has a sharper joke. Without a theme that strong, this is a smaller version of the same pitch." }
+    ] }
+];
+
+/* ---------- controller ---------- */
+const ui = { g: 0, m: 0, c: 0, t: MOVE, playing: false, speed: 1, stopAt: null };
+const $ = id => document.getElementById(id);
+const stage = new Stage($("stagebox"));
+let seq = [];
+const stepsOf = (mode, c) => (mode.cases ? mode.base.concat(mode.cases[c].steps) : mode.steps);
+function load() {
+  const game = GAMES[ui.g], mode = game.modes[ui.m];
+  if (!mode.cases) ui.c = 0;
+  seq = compile(mode.no + (mode.cases ? "/" + ui.c : ""), stepsOf(mode, ui.c));
+  stage.load(seq);
+  $("scrub").max = seq.length * STEP - 1;
+  chrome();
+  frame();
+}
+function chips(el, items, cur, on) {
+  el.textContent = "";
+  items.forEach((it, i) => {
+    const b = H("button");
+    b.type = "button";
+    b.setAttribute("aria-pressed", i === cur ? "true" : "false");
+    it(b);
+    b.addEventListener("click", () => on(i));
+    el.appendChild(b);
+  });
+}
+function chrome() {
+  const game = GAMES[ui.g], mode = game.modes[ui.m];
+  chips($("games"), GAMES.map(g => b => { b.appendChild(H("b", "", g.name)); b.appendChild(H("span", "", g.no + " · " + g.when)); }), ui.g,
+    i => { ui.g = i; ui.m = 0; ui.c = 0; ui.t = MOVE; ui.playing = false; load(); });
+  chips($("modes"), game.modes.map(m => b => { b.textContent = m.no + " " + m.name; if (m.pick) { const s = H("span", "star", "★"); s.title = "My pick"; b.appendChild(s); } }), ui.m,
+    i => { ui.m = i; ui.c = 0; ui.t = MOVE; ui.playing = false; load(); });
+  $("cases").textContent = "";
+  if (mode.cases) chips($("cases"), mode.cases.map(c => b => { b.textContent = "Ending: " + c.name; }), ui.c,
+    i => { ui.c = i; ui.t = Math.max(0, mode.base.length) * STEP + MOVE; ui.playing = false; load(); });
+  chips($("speeds"), [["1×", 1], ["½×", 0.5], ["¼×", 0.25]].map(s => b => { b.textContent = s[0]; }), [1, 0.5, 0.25].indexOf(ui.speed),
+    i => { ui.speed = [1, 0.5, 0.25][i]; chrome(); frame(); });
+  const fl = $("flow"); fl.textContent = "";
+  mode.flow.forEach(t => fl.appendChild(H("li", "", t)));
+  $("key").textContent = game.key;
+  $("gnote").textContent = game.no + " " + game.name + " · " + game.note;
+  const card = $("card"); card.textContent = "";
+  const h = H("h2", "", mode.no + " " + mode.name);
+  if (mode.pick) h.appendChild(H("span", "pickb", "My pick"));
+  card.appendChild(h);
+  card.appendChild(H("p", "what", mode.what));
+  const dl = H("dl");
+  [["Gain", mode.gain], ["Cost", mode.cost], ["Closest on Steam", mode.steam], ["Build time", mode.time]].forEach(r => { dl.appendChild(H("dt", "", r[0])); dl.appendChild(H("dd", "", r[1])); });
+  card.appendChild(dl);
+  if (mode.against) { const p = H("p", "against"); p.appendChild(H("b", "", "Strongest argument against: ")); p.appendChild(document.createTextNode(mode.against)); card.appendChild(p); }
+  lastK = -1;
+}
+let lastK = -1;
+function frame() {
+  const n = seq.length;
+  if (!n) return;
+  ui.t = clamp(ui.t, 0, n * STEP - 1);
+  const k = Math.min(Math.floor(ui.t / STEP), n - 1), u = (ui.t - k * STEP) / MOVE;
+  stage.draw(k, u);
+  if (k !== lastK) {
+    lastK = k;
+    $("stepno").textContent = "Step " + (k + 1) + " of " + n;
+    $("caption").textContent = seq[k].c;
+    Array.from($("flow").children).forEach((li, i) => li.classList.toggle("on", i === seq[k].flow));
+  }
+  $("scrub").value = Math.round(ui.t);
+  $("play").textContent = ui.playing ? "Pause" : (ui.t >= n * STEP - 2 ? "Replay" : "Play");
+}
+let prev = 0;
+function tick(now) {
+  const dt = Math.min(100, now - prev); prev = now;
+  if (ui.playing) {
+    ui.t += dt * ui.speed;
+    const end = seq.length * STEP - 1;
+    if (ui.stopAt !== null && ui.t >= ui.stopAt) { ui.t = ui.stopAt; ui.playing = false; ui.stopAt = null; }
+    if (ui.t >= end) { ui.t = end; ui.playing = false; ui.stopAt = null; }
+    frame();
+  }
+  requestAnimationFrame(tick);
+}
+const curK = () => Math.min(Math.floor(ui.t / STEP), seq.length - 1);
+$("play").addEventListener("click", () => {
+  if (!ui.playing && ui.t >= seq.length * STEP - 2) ui.t = 0;
+  ui.playing = !ui.playing; ui.stopAt = null; frame();
+});
+$("next").addEventListener("click", () => {
+  const k = curK();
+  if (k >= seq.length - 1) { ui.t = k * STEP + MOVE; ui.playing = false; frame(); return; }
+  ui.t = (k + 1) * STEP; ui.stopAt = (k + 1) * STEP + MOVE + 150; ui.playing = true; frame();
+});
+$("back").addEventListener("click", () => { const k = curK(); ui.t = Math.max(0, k - 1) * STEP + MOVE; ui.playing = false; ui.stopAt = null; frame(); });
+$("scrub").addEventListener("input", e => { ui.t = Number(e.target.value); ui.playing = false; ui.stopAt = null; frame(); });
+document.addEventListener("keydown", e => {
+  if (e.target && e.target.tagName === "INPUT") return;
+  if (e.key === "ArrowRight") $("next").click();
+  else if (e.key === "ArrowLeft") $("back").click();
+  else if (e.key === " ") { e.preventDefault(); $("play").click(); }
+});
+
+/* ---------- checking hooks: every step of a mode as one sheet ---------- */
+window.__mock = {
+  warnings: WARN,
+  pick(g, m, c) { ui.g = g; ui.m = m; ui.c = c || 0; ui.t = MOVE; ui.playing = false; load(); return seq.length; },
+  seek(k, u) { ui.playing = false; ui.t = k * STEP + (u === undefined ? 1 : u) * MOVE; frame(); },
+  checkAll() { WARN.length = 0; let n = 0; GAMES.forEach(g => g.modes.forEach(m => (m.cases || [0]).forEach((_, c) => { n += compile(m.no + "/" + c, stepsOf(m, c)).length; }))); return { steps: n, warnings: WARN.slice() }; },
+  sheet(g, m, c) {
+    const mode = GAMES[g].modes[m], q = compile(mode.no, stepsOf(mode, c || 0)), box = $("sheet");
+    document.body.classList.add("sheetmode"); box.textContent = "";
+    q.forEach((st, k) => { const d = H("div", "mini"), s = new Stage(d); s.load(q); s.draw(k, 1); d.appendChild(H("p", "", (k + 1) + ". " + st.c)); box.appendChild(d); });
+    return q.length;
+  },
+  unsheet() { document.body.classList.remove("sheetmode"); }
+};
+
+function start(d) {
+  if (d && Number.isInteger(d.g) && GAMES[d.g]) { ui.g = d.g; ui.m = GAMES[d.g].modes[d.m] ? d.m : 0; const cs = GAMES[ui.g].modes[ui.m].cases; ui.c = cs && cs[d.c] ? d.c : 0; }
+  load();
+  requestAnimationFrame(t => { prev = t; requestAnimationFrame(tick); });
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({ g: ui.g, m: ui.m, c: ui.c }));
+if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+</script>
+</body>
+</html>
